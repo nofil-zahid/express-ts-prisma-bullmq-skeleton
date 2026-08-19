@@ -19,7 +19,7 @@ export const errorConverter = (err: ApiError, _req: Request, _res: Response, nex
 export const errorHandler = (err: ApiError, _req: Request, res: Response, _next: NextFunction) => {
   let { statusCode, message } = err;
 
-  const envMode = env.NODE_ENV || 'development';
+  const envMode = env.NODE_ENV;
 
   if (envMode === 'production' && !err.isOperational) {
     statusCode = httpStatus.INTERNAL_SERVER_ERROR;
@@ -30,11 +30,7 @@ export const errorHandler = (err: ApiError, _req: Request, res: Response, _next:
 
   const response = {
     success: false,
-    error: {
-      message,
-      code: statusCode,
-    },
-    ...(envMode === 'development' && { stack: err.stack }),
+    error: { message, ...(envMode === 'development' && { stack: err.stack }) },
   };
 
   console.error('XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX');
