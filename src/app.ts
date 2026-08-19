@@ -1,5 +1,6 @@
 import express from 'express';
 import httpStatus from 'http-status';
+import { apiLogger } from './middleware/api-logger.ts';
 import { errorConverter, errorHandler } from './middleware/error.ts';
 import router from './modules/index.ts';
 import { ApiError } from './utils/api-error.ts';
@@ -8,6 +9,8 @@ const app = express();
 
 app.use(express.json({ limit: '50mb' }));
 app.use(express.urlencoded({ limit: '50mb', extended: true }));
+
+app.use(apiLogger);
 
 app.get('/', (_req, res) => {
   res.json({ success: true, message: 'SERVER IS WORKING...' });
