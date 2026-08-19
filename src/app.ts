@@ -3,7 +3,7 @@ import httpStatus from 'http-status';
 import { errorConverter, errorHandler } from './middleware/error.ts';
 import { apiLogger } from './middleware/logger.ts';
 import router from './modules/index.ts';
-import { ApiError } from './utils/api-error.ts';``
+import { ApiError } from './utils/api-error.ts';
 
 const app = express();
 
