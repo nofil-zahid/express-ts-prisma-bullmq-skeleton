@@ -5,7 +5,7 @@
   "type": "module",
   "main": "dist/server.js",
   "scripts": {
-    "dev": "node --env-file=.env --watch --experimental-strip-types src/server.ts",
+    "dev": "node --env-file=.env --watch src/server.ts",
     "start": "node --env-file=.env dist/server.js",
     "build": "rm -rf dist && tsc",
     "biome:lint": "biome lint ./src",
