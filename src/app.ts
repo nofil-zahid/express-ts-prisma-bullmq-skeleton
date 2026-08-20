@@ -1,4 +1,5 @@
 import express from 'express';
+import helmet from 'helmet';
 import httpStatus from 'http-status';
 import { corsMiddleware } from './middleware/cors.ts';
 import { errorConverter, errorHandler } from './middleware/error.ts';
@@ -10,6 +11,8 @@ import { ApiError } from './utils/api-error.ts';
 const app = express();
 
 app.use(corsMiddleware);
+
+app.use(helmet());
 
 app.use(express.json({ limit: '50mb' }));
 app.use(express.urlencoded({ limit: '50mb', extended: true }));
