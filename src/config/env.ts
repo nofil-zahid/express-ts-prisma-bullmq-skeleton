@@ -8,12 +8,10 @@ const envSchema = z.object({
   BACKEND_BASEURL: z.url().optional(),
 
   // DATABASE CONFIGURATION
-  // DB_HOST: z.string(),
-  // DB_PORT: z.number(),
-  // DB_USER: z.string(),
-  // DB_NAME: z.string(),
-  // DB_PASSWORD: z.string(),
-  // DB_CERTIFICATE_AUTHORITY: z.string().optional().default(''),
+  DATABASE_URL: z.string(),
+
+  // JWT CONFIGURATION
+  TOKEN_SECRET: z.string(),
 });
 
 export const result = envSchema.safeParse(process.env);

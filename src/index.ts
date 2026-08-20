@@ -1,20 +1,35 @@
+import type { Server } from 'node:http';
 import app from './app.ts';
 import { envVars } from './config/env.ts';
+import { connectDatabase, disconnectDatabase } from './database/prisma.ts';
 
 const { PORT, NODE_ENV } = envVars;
 
-const server = app.listen(PORT, () => {
-  console.info(`[Server]: Running on http://localhost:${PORT} [${NODE_ENV}]`);
+let server: Server | null = null;
+
+const startServer = async () => {
+  await connectDatabase();
+
+  server = app.listen(PORT, () => {
+    console.info(`[Server]: Running on http://localhost:${PORT} [${NODE_ENV}]`);
+  });
+};
+
+startServer().catch((error: unknown) => {
+  console.error('[Server]: Failed to start:', error);
+  process.exit(1);
 });
 
 const shutdown = (signal: string, exitCode = 0) => {
   console.info(`[Server]: ${signal} received. Shutting down...`);
 
-  server.close((error) => {
+  server?.close(async (error) => {
     if (error) {
       console.error('[Server]: Error during shutdown:', error);
       process.exit(1);
     }
+
+    await disconnectDatabase();
 
     console.info('[Server]: Closed successfully');
     process.exit(exitCode);

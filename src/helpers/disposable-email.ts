@@ -9,6 +9,6 @@ const disposableEmailDomains = new Set([
 ]);
 
 export const isDisposableEmail = (email: string): boolean => {
-	const domain = email.split('@')[1]?.toLowerCase();
-	return domain ? disposableEmailDomains.has(domain) : false;
+  const domain = email.split('@')[1]?.toLowerCase();
+  return domain ? disposableEmailDomains.has(domain) : false;
 };
