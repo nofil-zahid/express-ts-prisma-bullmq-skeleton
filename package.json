@@ -8,6 +8,7 @@
     "dev": "node --env-file=.env --watch src/index.ts",
     "start": "node --env-file=.env dist/index.js",
     "build": "tsc",
+    "lint": "biome lint ./src",
     "biome:lint": "biome lint ./src",
     "biome:format": "biome format --write ./src",
     "biome:check": "biome check --write ./src",
@@ -18,7 +19,7 @@
     "prepare": "husky"
   },
   "lint-staged": {
-    "src/**/*.{ts}": [
+    "src/**/*.ts": [
       "biome check --write"
     ]
   },
