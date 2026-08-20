@@ -1,7 +1,7 @@
 import type { RequestHandler } from 'express';
 import httpStatus from 'http-status';
 import type { ZodType, z } from 'zod';
-import { env } from '../config/env.ts';
+import { envVars } from '../config/env.ts';
 import { ApiError } from '../utils/api-error.ts';
 
 type ValidationErrors = {
@@ -45,7 +45,7 @@ const validate = (schema: ZodType): RequestHandler => {
     if (!result.success) {
       const errors = formatValidationErrors(result.error);
 
-      if (env.NODE_ENV === 'development') {
+      if (envVars.NODE_ENV === 'development') {
         return res.status(httpStatus.BAD_REQUEST).json({
           success: false,
           error: {

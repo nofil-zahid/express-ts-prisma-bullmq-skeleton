@@ -1,8 +1,8 @@
 import app from './app.ts';
-import { env } from './config/env.ts';
+import { envVars } from './config/env.ts';
 
-const PORT = env.PORT;
-const envMode = env.NODE_ENV;
+const PORT = envVars.PORT;
+const envMode = envVars.NODE_ENV;
 
 const server = app.listen(PORT, () => {
   console.log(`[Server]: Running on http://localhost:${PORT} [${envMode}]`);

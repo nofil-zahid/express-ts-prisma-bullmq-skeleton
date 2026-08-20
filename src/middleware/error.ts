@@ -1,6 +1,6 @@
 import type { NextFunction, Request, Response } from 'express';
 import httpStatus from 'http-status';
-import { env } from '../config/env.ts';
+import { envVars } from '../config/env.ts';
 import type { TypeHttpStatus } from '../types/httpstatus.ts';
 import { ApiError } from '../utils/api-error.ts';
 
@@ -19,9 +19,7 @@ export const errorConverter = (err: ApiError, _req: Request, _res: Response, nex
 export const errorHandler = (err: ApiError, _req: Request, res: Response, _next: NextFunction) => {
   let { statusCode, message } = err;
 
-  const envMode = env.NODE_ENV;
-
-  if (envMode === 'production' && !err.isOperational) {
+  if (envVars.NODE_ENV === 'production' && !err.isOperational) {
     statusCode = httpStatus.INTERNAL_SERVER_ERROR;
     message = (httpStatus as TypeHttpStatus)[httpStatus.INTERNAL_SERVER_ERROR] || 'Internal Server Error';
   }
@@ -30,7 +28,7 @@ export const errorHandler = (err: ApiError, _req: Request, res: Response, _next:
 
   const response = {
     success: false,
-    error: { message, ...(envMode === 'development' && { stack: err.stack }) },
+    error: { message, ...(envVars.NODE_ENV === 'development' && { stack: err.stack }) },
   };
 
   console.error('XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX');
