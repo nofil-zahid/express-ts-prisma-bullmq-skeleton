@@ -3,14 +3,18 @@
   "version": "1.0.0",
   "description": "",
   "type": "module",
-  "main": "dist/server.js",
+  "main": "dist/index.js",
   "scripts": {
-    "dev": "node --env-file=.env --watch src/server.ts",
-    "start": "node --env-file=.env dist/server.js",
-    "build": "rm -rf dist && tsc",
+    "dev": "node --env-file=.env --watch src/index.ts",
+    "start": "node --env-file=.env dist/index.js",
+    "build": "tsc",
     "biome:lint": "biome lint ./src",
     "biome:format": "biome format --write ./src",
-    "biome:check": "biome check --write ./src"
+    "biome:check": "biome check --write ./src",
+    "dockercompose:dev": "docker compose -f docker-compose.dev.yml up --build",
+    "dockercompose:dev:down": "docker compose -f docker-compose.dev.yml down",
+    "dockercompose:prod": "docker compose -f docker-compose.prod.yml up -d --build",
+    "dockercompose:prod:down": "docker compose -f docker-compose.prod.yml down"
   },
   "keywords": [],
   "author": "",
