@@ -1,5 +1,6 @@
 import express from 'express';
 import httpStatus from 'http-status';
+import { corsMiddleware } from './middleware/cors.ts';
 import { errorConverter, errorHandler } from './middleware/error.ts';
 import { apiLogger } from './middleware/logger.ts';
 import { apiRateLimit } from './middleware/rate-limit.ts';
@@ -7,6 +8,8 @@ import router from './modules/index.ts';
 import { ApiError } from './utils/api-error.ts';
 
 const app = express();
+
+app.use(corsMiddleware);
 
 app.use(express.json({ limit: '50mb' }));
 app.use(express.urlencoded({ limit: '50mb', extended: true }));
