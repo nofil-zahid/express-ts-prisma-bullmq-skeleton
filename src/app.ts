@@ -1,6 +1,7 @@
 import express from 'express';
 import helmet from 'helmet';
 import httpStatus from 'http-status';
+import { homeController } from './helpers/controller.ts';
 import { corsMiddleware } from './middleware/cors.ts';
 import { errorConverter, errorHandler } from './middleware/error.ts';
 import { apiLogger } from './middleware/logger.ts';
@@ -19,9 +20,7 @@ app.use(express.urlencoded({ limit: '50mb', extended: true }));
 
 app.use(apiLogger);
 
-app.get('/', (_req, res) => {
-  res.json({ success: true, message: 'SERVER IS WORKING...' });
-});
+app.get('/', homeController);
 
 app.use('/api/v1', apiRateLimit, router);
 
