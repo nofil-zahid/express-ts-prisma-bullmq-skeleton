@@ -35,5 +35,5 @@ export const errorHandler = (err: ApiError, _req: Request, res: Response, _next:
   console.error('Error:', err.message);
   console.error('XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX');
 
-  return res.status(statusCode || 500).json(response);
+  return res.status(statusCode).json(response);
 };
