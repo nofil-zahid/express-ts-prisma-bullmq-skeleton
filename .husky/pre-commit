@@ -1,2 +1,2 @@
-echo -e "\e[1;36m$(date '+%Y-%m-%d %H:%M:%S') [pre-commit] Checking code quality before commit...\e[0m"
+echo -e "$(date '+%Y-%m-%d %H:%M:%S') [pre-commit] Checking code quality before commit..."
 npx lint-staged
