@@ -6,7 +6,7 @@ export const homeController: RequestHandler = (_req, res) => {
   return res.status(httpStatus.OK).json({ success: true, message: 'Server is working.', timestamp: now });
 };
 
-export const testController: RequestHandler = async (req, res) => {
+export const mockController: RequestHandler = async (req, res) => {
   return res.status(httpStatus.OK).json({
     success: true,
     message: 'API IS WORKING!!',
