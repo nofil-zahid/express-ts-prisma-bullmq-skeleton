@@ -14,7 +14,13 @@
     "dockercompose:dev": "docker compose -f docker-compose.dev.yml up --build",
     "dockercompose:dev:down": "docker compose -f docker-compose.dev.yml down",
     "dockercompose:prod": "docker compose -f docker-compose.prod.yml up -d --build",
-    "dockercompose:prod:down": "docker compose -f docker-compose.prod.yml down"
+    "dockercompose:prod:down": "docker compose -f docker-compose.prod.yml down",
+    "prepare": "husky"
+  },
+  "lint-staged": {
+    "src/**/*.{ts}": [
+      "biome check --write"
+    ]
   },
   "keywords": [],
   "author": "",
@@ -31,6 +37,8 @@
     "@types/cors": "^2.8.19",
     "@types/express": "^5.0.6",
     "@types/node": "^26.2.0",
+    "husky": "^9.1.7",
+    "lint-staged": "^17.3.0",
     "typescript": "^7.0.2"
   }
 }
