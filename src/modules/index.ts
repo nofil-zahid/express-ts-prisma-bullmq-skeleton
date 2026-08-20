@@ -1,9 +1,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { Router } from 'express';
+import { createExpressRouter } from '../helpers/route.ts';
 
-const router = Router();
+const router = createExpressRouter();
 
 const currentDirectory = path.dirname(fileURLToPath(import.meta.url));
 

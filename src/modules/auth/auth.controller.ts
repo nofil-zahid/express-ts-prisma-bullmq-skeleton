@@ -16,3 +16,27 @@ export const signUp: RequestHandler = async (req, res) => {
     data: { email, password, username },
   });
 };
+
+export const forgotPassword: RequestHandler = async (req, res) => {
+  const { email } = req.body;
+  return res.status(httpStatus.OK).json({
+    success: true,
+    data: { email },
+  });
+};
+
+export const resetPassword: RequestHandler = async (req, res) => {
+  const { email, password } = req.body;
+  return res.status(httpStatus.OK).json({
+    success: true,
+    data: { email, password },
+  });
+};
+
+export const verifyEmail: RequestHandler = async (req, res) => {
+  const { token } = req.query;
+  return res.status(httpStatus.OK).json({
+    success: true,
+    data: { token },
+  });
+};
