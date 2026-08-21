@@ -1,6 +1,7 @@
 import bcrypt from 'bcryptjs';
 import httpStatus from 'http-status';
 import { ApiError } from '../../utils/api-error.ts';
+import * as tokenService from '../token/token.service.ts';
 import * as authRepository from './auth.repository.ts';
 import type { SignInType, SignUpType } from './auth.type.ts';
 
@@ -42,5 +43,7 @@ export const signIn = async (data: SignInType) => {
     throw new ApiError('Invalid email or password', httpStatus.UNAUTHORIZED);
   }
 
-  return user;
+  const tokens = await tokenService.generateAuthTokens(user);
+
+  return { user, tokens };
 };

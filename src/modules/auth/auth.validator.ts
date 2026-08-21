@@ -2,6 +2,10 @@ import { z } from 'zod';
 import { envVars } from '../../config/env.ts';
 import { isDisposableEmail } from '../../helpers/disposable-email.ts';
 
+const jwtSchema = z
+  .string()
+  .regex(/^eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/, 'Invalid JWT format. Auth Validation Failed.');
+
 const emailSchema = z
   .email('Invalid email address')
   .refine(
@@ -60,12 +64,12 @@ export const resetPasswordValidation = z.object({
     confirmPassword: passwordSchema,
   }),
   params: z.object({
-    token: z.string(),
+    token: jwtSchema,
   }),
 });
 
 export const verifyEmailValidation = z.object({
   query: z.object({
-    token: z.string(),
+    token: jwtSchema,
   }),
 });

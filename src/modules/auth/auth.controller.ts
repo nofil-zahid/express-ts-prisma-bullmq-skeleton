@@ -4,11 +4,14 @@ import * as authService from './auth.service.ts';
 import type { SignInType, SignUpType } from './auth.type.ts';
 
 export const signIn: RequestHandler = async (req, res) => {
-  const user = await authService.signIn(req.body as SignInType);
+  const { user, tokens } = await authService.signIn(req.body as SignInType);
   const { password, ...safeUser } = user;
   return res.status(httpStatus.OK).json({
     success: true,
-    data: safeUser,
+    data: {
+      user: safeUser,
+      tokens,
+    },
   });
 };
 
@@ -18,6 +21,7 @@ export const signUp: RequestHandler = async (req, res) => {
   return res.status(httpStatus.CREATED).json({
     success: true,
     data: safeUser,
+    message: `Open your ${safeUser.email.split('@')[1]} to verify your email`,
   });
 };
 
