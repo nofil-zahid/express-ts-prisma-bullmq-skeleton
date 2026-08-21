@@ -7,11 +7,21 @@ const envSchema = z.object({
   BASEURL: z.url().optional(),
   BACKEND_BASEURL: z.url().optional(),
 
+  FRONTEND_BASEURL: z.url().optional(),
+
   // DATABASE CONFIGURATION
   DATABASE_URL: z.string(),
 
   // JWT CONFIGURATION
   TOKEN_SECRET: z.string(),
+
+  // EMAIL CONFIGURATION
+  // (NODEMAILER)
+  SMTP_HOST: z.string(),
+  SMTP_PORT: z.coerce.number(),
+  SMTP_USERNAME: z.string(),
+  SMTP_PASSWORD: z.string(),
+  EMAIL_FROM: z.string().optional(),
 });
 
 export const result = envSchema.safeParse(process.env);
