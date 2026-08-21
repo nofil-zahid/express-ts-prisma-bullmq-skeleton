@@ -58,7 +58,28 @@ const validate = (schema: ZodType): RequestHandler => {
       return next(new ApiError('Validation failed', httpStatus.BAD_REQUEST));
     }
 
-    Object.assign(req, result.data);
+    const { body, params, query } = result.data as {
+      body?: unknown;
+      params?: Record<string, string>;
+      query?: Record<string, unknown>;
+    };
+
+    if (body !== undefined) {
+      req.body = body;
+    }
+
+    if (params !== undefined) {
+      req.params = params as typeof req.params;
+    }
+
+    if (query !== undefined) {
+      Object.defineProperty(req, 'query', {
+        value: query,
+        writable: true,
+        enumerable: true,
+        configurable: true,
+      });
+    }
 
     return next();
   };
