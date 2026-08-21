@@ -42,9 +42,10 @@ export const resetPassword: RequestHandler = async (req, res) => {
 };
 
 export const verifyEmail: RequestHandler = async (req, res) => {
-  const { token } = req.query;
+  const { token } = req.query as { token: string };
+  await authService.verifyEmail(token);
   return res.status(httpStatus.OK).json({
     success: true,
-    data: { token },
+    message: 'Email verified successfully',
   });
 };
