@@ -23,24 +23,24 @@ export interface BrevoProviderConfig {
 export class BrevoEmailProvider implements IEmailProvider {
   readonly name = 'Brevo (Sendinblue)';
   private apiKey: string;
-  private defaultFrom: { name?: string; email: string };
+  // private defaultFrom: { name?: string; email: string };
 
   constructor(config?: BrevoProviderConfig) {
     this.apiKey = config?.apiKey || process.env.BREVO_API_KEY || '';
-    this.defaultFrom = config?.defaultFrom || {
-      email: envVars.EMAIL_FROM,
-      name: 'App Support',
-    };
+    // this.defaultFrom = config?.defaultFrom || {
+    //   email: envVars.EMAIL_FROM,
+    //   name: 'App Support',
+    // };
   }
 
   async sendEmail(options: SendEmailOptions): Promise<void> {
     try {
       const recipients = Array.isArray(options.to) ? options.to.map((email) => ({ email })) : [{ email: options.to }];
 
-      const sender = options.from ? { email: options.from } : this.defaultFrom;
+      // const sender = options.from ? { email: options.from } : this.defaultFrom;
 
       const payload = {
-        sender,
+        // sender,
         to: recipients,
         subject: options.subject,
         htmlContent: options.html,

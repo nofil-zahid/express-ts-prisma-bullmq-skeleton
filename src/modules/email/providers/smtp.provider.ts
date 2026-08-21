@@ -5,10 +5,10 @@ import type { IEmailProvider, SendEmailOptions } from '../email.type.ts';
 export class SmtpEmailProvider implements IEmailProvider {
   readonly name = 'SMTP (Nodemailer)';
   private transporter: Transporter;
-  private defaultFrom: string;
+  // private defaultFrom: string;
 
   constructor() {
-    this.defaultFrom = envVars.EMAIL_FROM;
+    // this.defaultFrom = envVars.EMAIL_FROM;
     this.transporter = nodemailer.createTransport({
       host: envVars.SMTP_HOST,
       port: envVars.SMTP_PORT,
@@ -33,7 +33,7 @@ export class SmtpEmailProvider implements IEmailProvider {
   async sendEmail(options: SendEmailOptions): Promise<void> {
     try {
       await this.transporter.sendMail({
-        from: options.from || this.defaultFrom,
+        // from: options.from || this.defaultFrom,
         to: options.to,
         subject: options.subject,
         html: options.html,
