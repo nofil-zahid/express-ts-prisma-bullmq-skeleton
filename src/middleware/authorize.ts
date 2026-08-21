@@ -9,7 +9,7 @@ export const authorize = (...allowedRoles: Role[]): RequestHandler => {
       return next(new ApiError('Authentication required', httpStatus.UNAUTHORIZED));
     }
 
-    if (!allowedRoles.includes(req.user.role)) {
+    if (allowedRoles.length > 0 && !allowedRoles.includes(req.user.role)) {
       return next(new ApiError('You do not have permission to access this resource', httpStatus.FORBIDDEN));
     }
 
