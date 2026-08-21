@@ -18,6 +18,7 @@
     "db:push": "prisma db push",
     "db:generate": "prisma generate",
     "db:studio": "prisma studio",
+    "db:reset": "prisma migrate reset",
     "dockercompose:dev": "docker compose -f docker-compose.dev.yml up --build",
     "dockercompose:dev:down": "docker compose -f docker-compose.dev.yml down",
     "dockercompose:prod": "docker compose -f docker-compose.prod.yml up -d --build",
@@ -35,6 +36,7 @@
   "dependencies": {
     "@prisma/adapter-pg": "^7.9.1",
     "@prisma/client": "^7.9.1",
+    "bcryptjs": "^3.0.3",
     "cors": "^2.8.6",
     "express": "^5.2.1",
     "express-rate-limit": "^8.6.2",
