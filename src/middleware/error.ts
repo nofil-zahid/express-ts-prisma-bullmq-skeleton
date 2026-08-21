@@ -31,9 +31,5 @@ export const errorHandler = (err: ApiError, _req: Request, res: Response, _next:
     error: { message, ...(envVars.NODE_ENV === 'development' && { stack: err.stack }) },
   };
 
-  console.error('XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX');
-  console.error('Error:', err.message);
-  console.error('XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX');
-
   return res.status(statusCode).json(response);
 };

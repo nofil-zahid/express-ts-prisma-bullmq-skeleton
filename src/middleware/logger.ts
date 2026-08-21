@@ -5,7 +5,10 @@ export const apiLogger: RequestHandler = (req, res, next) => {
 
   res.on('finish', () => {
     const duration = Number(process.hrtime.bigint() - start) / 10_00_000;
-    console.log(`[API]: [${req.method}] ${req.originalUrl.split('?')[0]} - ${duration.toFixed(2)}ms - [${res.statusCode}]`);
+    const errorMessage = res.locals.errorMessage;
+    console.log(
+      `[API]: ${req.method} ${req.originalUrl.split('?')[0]} - ${duration.toFixed(2)}ms - ${res.statusCode} ${errorMessage ? `| [Error]: "${errorMessage}"` : ''}`,
+    );
   });
 
   next();
