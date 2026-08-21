@@ -1,19 +1,23 @@
 import type { RequestHandler } from 'express';
 import httpStatus from 'http-status';
+import * as authService from './auth.service.ts';
+import type { SignInType, SignUpType } from './auth.type.ts';
 
 export const signIn: RequestHandler = async (req, res) => {
-  const { email, password } = req.body;
+  const user = await authService.signIn(req.body as SignInType);
+  const { password, ...safeUser } = user;
   return res.status(httpStatus.OK).json({
     success: true,
-    data: { email, password },
+    data: safeUser,
   });
 };
 
 export const signUp: RequestHandler = async (req, res) => {
-  const { email, password, username } = req.body;
+  const user = await authService.signUp(req.body as SignUpType);
+  const { password, ...safeUser } = user;
   return res.status(httpStatus.CREATED).json({
     success: true,
-    data: { email, password, username },
+    data: safeUser,
   });
 };
 

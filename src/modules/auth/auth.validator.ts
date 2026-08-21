@@ -25,6 +25,13 @@ const usernameSchema = z
   .regex(/^[a-zA-Z0-9_.]+$/, 'Username can only contain letters, numbers, underscores, and dots')
   .regex(/^[a-zA-Z0-9]/, 'Username must start with a letter or number');
 
+const fullNameSchema = z
+  .string()
+  .min(2, 'Full name must be at least 2 characters long')
+  .max(100, 'Full name must not exceed 100 characters')
+  .regex(/^[a-zA-Z ]+$/, 'Full name can only contain letters and spaces')
+  .regex(/^[a-zA-Z]/, 'Full name must start with a letter');
+
 export const signInValidation = z.object({
   body: z.object({
     email: emailSchema,
@@ -37,6 +44,7 @@ export const signUpValidation = z.object({
     email: emailSchema,
     password: passwordSchema,
     username: usernameSchema,
+    fullName: fullNameSchema,
   }),
 });
 
