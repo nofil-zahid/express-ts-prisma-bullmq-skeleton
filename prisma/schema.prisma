@@ -26,6 +26,7 @@ enum TokenType {
 
 model User {
   id              String    @id @default(uuid())
+  fullName        String
   username        String    @unique
   email           String    @unique
   password        String
