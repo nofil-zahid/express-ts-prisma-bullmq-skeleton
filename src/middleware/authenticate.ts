@@ -35,11 +35,11 @@ export const authenticate = (options: AuthenticateOptions = {}): RequestHandler 
 
       const user = await authRepository.findUserById(payload.sub);
 
-      if (!user) {
+      if (!user || user.passwordVersion !== payload.metadata?.passwordVersion) {
         if (optional) {
           return next();
         }
-        return next(new ApiError('User not found', httpStatus.UNAUTHORIZED));
+        return next(new ApiError('User not found or token invalidated', httpStatus.UNAUTHORIZED));
       }
 
       req.user = user;

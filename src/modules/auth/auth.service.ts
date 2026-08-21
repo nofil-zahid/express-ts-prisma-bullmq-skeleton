@@ -69,7 +69,6 @@ export const verifyEmail = async (token: string) => {
 
   if (payload.jti) {
     const tokenDoc = await tokenService.findTokenByIdAndUserId(payload.jti, payload.sub);
-    console.log('tokenDoc ->', tokenDoc);
     if (!tokenDoc || tokenDoc.isBlacklisted || tokenDoc.expires < new Date()) {
       throw new ApiError('Invalid or expired verification token', httpStatus.UNAUTHORIZED);
     }

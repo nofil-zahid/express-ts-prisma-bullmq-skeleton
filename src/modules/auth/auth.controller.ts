@@ -38,13 +38,7 @@ export const resetPassword: RequestHandler = async (req, res) => {
   const { token } = req.query as ResetPasswordQueryType;
   const userId = req.user?.id;
 
-  await authService.resetPassword({
-    password,
-    currentPassword,
-    confirmPassword,
-    token,
-    userId,
-  });
+  await authService.resetPassword({ password, currentPassword, confirmPassword, token, userId });
 
   return res.status(httpStatus.OK).json({
     success: true,

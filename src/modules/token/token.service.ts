@@ -21,6 +21,7 @@ export const generateToken = (
   type: TokenType,
   secret: string = envVars.TOKEN_SECRET,
   tokenId?: string,
+  extraPayload?: Partial<Omit<TokenPayload, 'sub' | 'type' | 'iat' | 'exp'>>,
 ): string => {
   const payload: TokenPayload = {
     sub: userId,
@@ -28,6 +29,7 @@ export const generateToken = (
     iat: Math.floor(Date.now() / 1000),
     exp: Math.floor(expires.getTime() / 1000),
     ...(tokenId && { jti: tokenId }),
+    ...(extraPayload || {}),
   };
 
   return jwt.sign(payload, secret);
@@ -55,7 +57,9 @@ export const saveToken = async (
 
 export const generateAuthTokens = async (user: Pick<User, 'id'>): Promise<AuthTokens> => {
   const accessTokenExpires = new Date(Date.now() + ACCESS_TOKEN_EXPIRATION_MS);
-  const accessToken = generateToken(user.id, accessTokenExpires, TokenType.ACCESS);
+  const accessToken = generateToken(user.id, accessTokenExpires, TokenType.ACCESS, undefined, undefined, {
+    metadata: { passwordVersion: (user as User).passwordVersion },
+  });
 
   const refreshTokenExpires = new Date(Date.now() + REFRESH_TOKEN_EXPIRATION_MS);
   const refreshTokenId = crypto.randomUUID();

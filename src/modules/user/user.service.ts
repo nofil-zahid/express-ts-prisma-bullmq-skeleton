@@ -1,13 +1,35 @@
 import httpStatus from 'http-status';
-import type { Prisma, User } from '../../database/generated/prisma/client.ts';
+import jwt from 'jsonwebtoken';
+import { envVars } from '../../config/env.ts';
+import type { Prisma, TokenType, User } from '../../database/generated/prisma/client.ts';
 import { ApiError } from '../../utils/api-error.ts';
-import { removeUndefined } from '../../utils/object.ts';
+import type { TokenPayload } from '../token/token.type.ts';
 import * as userRepository from './user.repository.ts';
 import type { GetUsersQueryType, UpdateUserType } from './user.type.ts';
 
 const sanitizeUser = (user: User): Omit<User, 'password'> => {
   const { password, ...safeUser } = user;
   return safeUser;
+};
+
+export const generateToken = (
+  userId: string,
+  expires: Date,
+  type: TokenType,
+  secret: string = envVars.TOKEN_SECRET,
+  tokenId?: string,
+  extraPayload?: Partial<Omit<TokenPayload, 'sub' | 'type' | 'iat' | 'exp'>>,
+): string => {
+  const payload: TokenPayload = {
+    sub: userId,
+    type,
+    iat: Math.floor(Date.now() / 1000),
+    exp: Math.floor(expires.getTime() / 1000),
+    ...(tokenId && { jti: tokenId }),
+    ...(extraPayload || {}),
+  };
+
+  return jwt.sign(payload, secret);
 };
 
 export const getMe = async (userId: string) => {
@@ -67,10 +89,10 @@ export const updateUser = async (userId: string, data: UpdateUserType) => {
     }
   }
 
-  const updateData: Prisma.UserUpdateInput = removeUndefined({
-    fullName: data.fullName,
-    username: data.username,
-  });
+  const updateData: Prisma.UserUpdateInput = {
+    ...(data.fullName && { fullName: data.fullName }),
+    ...(data.username && { username: data.username }),
+  };
 
   const updatedUser = await userRepository.updateUser(userId, updateData);
 
