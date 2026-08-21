@@ -1,8 +1,13 @@
 import crypto from 'node:crypto';
 import jwt from 'jsonwebtoken';
 import { envVars } from '../../config/env.ts';
-import { ACCESS_TOKEN_EXPIRATION_MS, REFRESH_TOKEN_EXPIRATION_MS, VERIFY_EMAIL_EXPIRATION_MS } from '../../constants/token.ts';
-import { type Token, TokenType } from '../../database/generated/prisma/client.ts';
+import {
+  ACCESS_TOKEN_EXPIRATION_MS,
+  REFRESH_TOKEN_EXPIRATION_MS,
+  RESET_PASSWORD_EXPIRATION_MS,
+  VERIFY_EMAIL_EXPIRATION_MS,
+} from '../../constants/token.ts';
+import { type Token, TokenType, type User } from '../../database/generated/prisma/client.ts';
 import * as tokenRepository from './token.repository.ts';
 import type { AuthTokens, TokenPayload } from './token.type.ts';
 
@@ -48,7 +53,7 @@ export const saveToken = async (
   });
 };
 
-export const generateAuthTokens = async (user: { id: string }): Promise<AuthTokens> => {
+export const generateAuthTokens = async (user: Pick<User, 'id'>): Promise<AuthTokens> => {
   const accessTokenExpires = new Date(Date.now() + ACCESS_TOKEN_EXPIRATION_MS);
   const accessToken = generateToken(user.id, accessTokenExpires, TokenType.ACCESS);
 
@@ -70,7 +75,7 @@ export const generateAuthTokens = async (user: { id: string }): Promise<AuthToke
   };
 };
 
-export const generateVerifyEmailToken = async (user: { id: string }): Promise<{ token: string; expires: Date }> => {
+export const generateVerifyEmailToken = async (user: Pick<User, 'id'>): Promise<{ token: string; expires: Date }> => {
   const expires = new Date(Date.now() + VERIFY_EMAIL_EXPIRATION_MS);
   const tokenId = crypto.randomUUID();
   const token = generateToken(user.id, expires, TokenType.VERIFY_EMAIL, envVars.TOKEN_SECRET, tokenId);
@@ -78,11 +83,25 @@ export const generateVerifyEmailToken = async (user: { id: string }): Promise<{ 
   return { token, expires };
 };
 
-export const verifyToken = (token: string, type: TokenType, secret: string = envVars.TOKEN_SECRET): TokenPayload => {
-  const payload = jwt.verify(token, secret) as TokenPayload;
-  if (payload.type !== type) {
+export const generateResetPasswordToken = async (user: Pick<User, 'id'>): Promise<{ token: string; expires: Date }> => {
+  const expires = new Date(Date.now() + RESET_PASSWORD_EXPIRATION_MS);
+  const tokenId = crypto.randomUUID();
+  const token = generateToken(user.id, expires, TokenType.RESET_PASSWORD, envVars.TOKEN_SECRET, tokenId);
+  await saveToken(token, user.id, expires, TokenType.RESET_PASSWORD, tokenId);
+  return { token, expires };
+};
+
+export const verifyToken = <T extends TokenPayload>(
+  token: string,
+  type?: TokenType,
+  secret: string = envVars.TOKEN_SECRET,
+): T => {
+  const payload = jwt.verify(token, secret) as T;
+
+  if (type && payload.type !== type) {
     throw new Error(`Token type mismatch. Expected ${type}, got ${payload.type}`);
   }
+
   return payload;
 };
 

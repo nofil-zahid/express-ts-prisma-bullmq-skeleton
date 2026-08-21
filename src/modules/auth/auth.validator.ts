@@ -61,10 +61,11 @@ export const forgotPasswordValidation = z.object({
 export const resetPasswordValidation = z.object({
   body: z.object({
     password: passwordSchema,
+    currentPassword: passwordSchema.optional(),
     confirmPassword: passwordSchema,
   }),
-  params: z.object({
-    token: jwtSchema,
+  query: z.object({
+    token: jwtSchema.optional(),
   }),
 });
 

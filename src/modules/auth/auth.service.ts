@@ -5,7 +5,7 @@ import { ApiError } from '../../utils/api-error.ts';
 import * as emailService from '../email/email.service.ts';
 import * as tokenService from '../token/token.service.ts';
 import * as authRepository from './auth.repository.ts';
-import type { SignInType, SignUpType } from './auth.type.ts';
+import type { ForgotPasswordType, ResetPasswordType, SignInType, SignUpType } from './auth.type.ts';
 
 export const signUp = async (data: SignUpType) => {
   const existingEmail = await authRepository.findUserByEmail(data.email);
@@ -53,6 +53,17 @@ export const signIn = async (data: SignInType) => {
   return { user, tokens };
 };
 
+export const forgotPassword = async (data: ForgotPasswordType) => {
+  const user = await authRepository.findUserByEmail(data.email);
+
+  if (!user) {
+    throw new ApiError('User not found with this email', httpStatus.NOT_FOUND);
+  }
+
+  const { token } = await tokenService.generateResetPasswordToken(user);
+  await emailService.sendResetPasswordEmail(user.email, token);
+};
+
 export const verifyEmail = async (token: string) => {
   const payload = tokenService.verifyToken(token, TokenType.VERIFY_EMAIL);
 
@@ -81,21 +92,51 @@ export const verifyEmail = async (token: string) => {
   return updatedUser;
 };
 
-export const resetPassword = async (data: { token: string; password: string; confirmPassword: string }) => {
-  const token = tokenService.verifyToken(data.token, TokenType.RESET_PASSWORD);
-
+export const resetPassword = async (data: ResetPasswordType & { token?: string | undefined; userId?: string | undefined }) => {
   if (data.password !== data.confirmPassword) {
     throw new ApiError('Passwords do not match', httpStatus.BAD_REQUEST);
   }
 
-  // if (!token.userId) {
-  //   throw new ApiError('Invalid token', httpStatus.UNAUTHORIZED);
-  // }
+  let targetUserId = data.userId;
 
-  // await authRepository.updateUser(token.userId, {
-  //   password: hashedPassword,
-  //   ...(token.version !== undefined ? { passwordVersion: token.version } : { passwordVersion: { increment: 1 } }),
-  // });
+  if (data.token) {
+    const payload = tokenService.verifyToken(data.token, TokenType.RESET_PASSWORD);
 
-  // await tokenService.deleteTokensByUserId(token.userId, TokenType.RESET_PASSWORD);
+    if (payload.jti) {
+      const tokenDoc = await tokenService.findTokenByIdAndUserId(payload.jti, payload.sub);
+      if (!tokenDoc || tokenDoc.isBlacklisted || tokenDoc.expires < new Date()) {
+        throw new ApiError('Invalid or expired reset password token', httpStatus.UNAUTHORIZED);
+      }
+    }
+
+    targetUserId = payload.sub;
+  } else if (!data.currentPassword) {
+    throw new ApiError('Current password is required', httpStatus.BAD_REQUEST);
+  }
+
+  if (!targetUserId) {
+    throw new ApiError('Authentication required or reset token is missing', httpStatus.UNAUTHORIZED);
+  }
+
+  const user = await authRepository.findUserById(targetUserId);
+
+  if (!user) {
+    throw new ApiError('User not found', httpStatus.NOT_FOUND);
+  }
+
+  if (!data.token) {
+    const isCurrentPasswordValid = await bcrypt.compare(data.currentPassword as string, user.password);
+    if (!isCurrentPasswordValid) {
+      throw new ApiError('Incorrect current password', httpStatus.UNAUTHORIZED);
+    }
+  }
+
+  const hashedPassword = await bcrypt.hash(data.password, 12);
+
+  await authRepository.updateUser(user.id, {
+    password: hashedPassword,
+    passwordVersion: { increment: 1 },
+  });
+
+  await tokenService.deleteTokensByUserId(user.id, TokenType.RESET_PASSWORD);
 };

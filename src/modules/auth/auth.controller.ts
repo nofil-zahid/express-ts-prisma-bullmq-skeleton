@@ -1,7 +1,7 @@
 import type { RequestHandler } from 'express';
 import httpStatus from 'http-status';
 import * as authService from './auth.service.ts';
-import type { SignInType, SignUpType } from './auth.type.ts';
+import type { ForgotPasswordType, ResetPasswordQueryType, ResetPasswordType, SignInType, SignUpType } from './auth.type.ts';
 
 export const signIn: RequestHandler = async (req, res) => {
   const { user, tokens } = await authService.signIn(req.body as SignInType);
@@ -26,18 +26,29 @@ export const signUp: RequestHandler = async (req, res) => {
 };
 
 export const forgotPassword: RequestHandler = async (req, res) => {
-  const { email } = req.body;
+  await authService.forgotPassword(req.body as ForgotPasswordType);
   return res.status(httpStatus.OK).json({
     success: true,
-    data: { email },
+    message: 'Password reset link sent to your email',
   });
 };
 
 export const resetPassword: RequestHandler = async (req, res) => {
-  const { email, password } = req.body;
+  const { password, currentPassword, confirmPassword } = req.body as ResetPasswordType;
+  const { token } = req.query as ResetPasswordQueryType;
+  const userId = req.user?.id;
+
+  await authService.resetPassword({
+    password,
+    currentPassword,
+    confirmPassword,
+    token,
+    userId,
+  });
+
   return res.status(httpStatus.OK).json({
     success: true,
-    data: { email, password },
+    message: 'Password reset successfully',
   });
 };
 
