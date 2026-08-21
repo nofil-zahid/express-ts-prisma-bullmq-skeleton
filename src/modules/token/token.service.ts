@@ -1,7 +1,7 @@
 import crypto from 'node:crypto';
 import jwt from 'jsonwebtoken';
 import { envVars } from '../../config/env.ts';
-import { ACCESS_TOKEN_EXPIRATION_MS, REFRESH_TOKEN_EXPIRATION_MS } from '../../constants/token.ts';
+import { ACCESS_TOKEN_EXPIRATION_MS, REFRESH_TOKEN_EXPIRATION_MS, VERIFY_EMAIL_EXPIRATION_MS } from '../../constants/token.ts';
 import { type Token, TokenType } from '../../database/generated/prisma/client.ts';
 import * as tokenRepository from './token.repository.ts';
 import type { AuthTokens, TokenPayload } from './token.type.ts';
@@ -70,6 +70,14 @@ export const generateAuthTokens = async (user: { id: string }): Promise<AuthToke
   };
 };
 
+export const generateVerifyEmailToken = async (user: { id: string }): Promise<{ token: string; expires: Date }> => {
+  const expires = new Date(Date.now() + VERIFY_EMAIL_EXPIRATION_MS);
+  const tokenId = crypto.randomUUID();
+  const token = generateToken(user.id, expires, TokenType.VERIFY_EMAIL, envVars.TOKEN_SECRET, tokenId);
+  await saveToken(token, user.id, expires, TokenType.VERIFY_EMAIL, tokenId);
+  return { token, expires };
+};
+
 export const verifyToken = (token: string, type: TokenType, secret: string = envVars.TOKEN_SECRET): TokenPayload => {
   const payload = jwt.verify(token, secret) as TokenPayload;
   if (payload.type !== type) {
@@ -80,4 +88,8 @@ export const verifyToken = (token: string, type: TokenType, secret: string = env
 
 export const findTokenByIdAndUserId = async (tokenId: string, userId: string): Promise<Token | null> => {
   return tokenRepository.findTokenByIdAndUserId(tokenId, userId);
+};
+
+export const deleteTokensByUserId = async (userId: string, type?: TokenType) => {
+  return tokenRepository.deleteTokensByUserId(userId, type);
 };
