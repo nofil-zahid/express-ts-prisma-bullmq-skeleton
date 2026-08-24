@@ -1,7 +1,9 @@
 import type { Server } from 'node:http';
 import app from './app.ts';
 import { envVars } from './config/env.ts';
+import { redisClient } from './config/redis.ts';
 import { connectDatabase, disconnectDatabase } from './database/prisma.ts';
+import { closeQueues } from './jobs/index.ts';
 
 const { PORT, NODE_ENV } = envVars;
 
@@ -29,6 +31,8 @@ const shutdown = (signal: string, exitCode = 0) => {
       process.exit(1);
     }
 
+    await closeQueues();
+    await redisClient.quit();
     await disconnectDatabase();
 
     console.info('[Server]: Closed successfully');
