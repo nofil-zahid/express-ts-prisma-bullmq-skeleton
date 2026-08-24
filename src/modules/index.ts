@@ -12,7 +12,7 @@ const directories = fs.readdirSync(currentDirectory, { withFileTypes: true }).fi
 for (const directory of directories) {
   const directoryPath = path.join(currentDirectory, directory.name);
 
-  const routeFile = fs.readdirSync(directoryPath).find((file) => file.endsWith('.routes.ts'));
+  const routeFile = fs.readdirSync(directoryPath).find((file) => file.endsWith('.routes.ts') || file.endsWith('.routes.js'));
 
   if (!routeFile) {
     continue;
