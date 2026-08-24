@@ -59,6 +59,10 @@ export const signIn = async (data: SignInType) => {
     throw new ApiError('Invalid email or password', httpStatus.UNAUTHORIZED);
   }
 
+  if (!user.isEmailVerified) {
+    throw new ApiError('Email is not verified yet', httpStatus.FORBIDDEN);
+  }
+
   const tokens = await tokenService.generateAuthTokens(user);
 
   return { user, tokens };

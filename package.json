@@ -22,9 +22,9 @@
     "db:studio": "prisma studio",
     "db:reset": "prisma migrate reset",
     "dockercompose:dev": "docker compose -f docker-compose.dev.yml up --build",
-    "dockercompose:dev:down": "docker compose -f docker-compose.dev.yml down",
+    "dockercompose:dev:down": "docker compose -f docker-compose.dev.yml down --remove-orphans",
     "dockercompose:prod": "docker compose -f docker-compose.prod.yml up -d --build",
-    "dockercompose:prod:down": "docker compose -f docker-compose.prod.yml down",
+    "dockercompose:prod:down": "docker compose -f docker-compose.prod.yml down --remove-orphans",
     "prepare": "husky"
   },
   "lint-staged": {

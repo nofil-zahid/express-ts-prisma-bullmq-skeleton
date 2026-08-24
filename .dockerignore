@@ -1,6 +1,15 @@
 node_modules
 dist
-build
-npm-debug.log
 .git
+.gitignore
 .env
+.env.*
+!.env.example
+Dockerfile*
+docker-compose*.yml
+npm-debug.log*
+*.log
+coverage
+.vscode
+.idea
+.DS_Store
