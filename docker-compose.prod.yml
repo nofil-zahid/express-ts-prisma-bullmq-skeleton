@@ -18,7 +18,7 @@ services:
       - NODE_ENV=production
       - PORT=5000
       - JWT_SECRET=${JWT_SECRET:-your_secret_key_here}
-      - DATABASE_URL=postgresql://${DB_USER:-postgres}:${DB_PASSWORD:-postgres}@${DB_HOST:-db}:5432/${DB_NAME:-express_boilerplate}
+      - DATABASE_URL=postgresql://${DB_USER:-postgres}:${DB_PASSWORD:-postgres}@db:5432/${DB_NAME:-express_boilerplate}
       - TOKEN_SECRET=${TOKEN_SECRET:-${JWT_SECRET:-your_secret_key_here}}
       - SMTP_HOST=${SMTP_HOST:-smtp.ethereal.email}
       - SMTP_PORT=${SMTP_PORT:-587}
@@ -45,7 +45,7 @@ services:
       - REDIS_PORT=6379
       - NODE_ENV=production
       - JWT_SECRET=${JWT_SECRET:-your_secret_key_here}
-      - DATABASE_URL=postgresql://${DB_USER:-postgres}:${DB_PASSWORD:-postgres}@${DB_HOST:-db}:5432/${DB_NAME:-express_boilerplate}
+      - DATABASE_URL=postgresql://${DB_USER:-postgres}:${DB_PASSWORD:-postgres}@db:5432/${DB_NAME:-express_boilerplate}
       - TOKEN_SECRET=${TOKEN_SECRET:-${JWT_SECRET:-your_secret_key_here}}
       - SMTP_HOST=${SMTP_HOST:-smtp.ethereal.email}
       - SMTP_PORT=${SMTP_PORT:-587}
