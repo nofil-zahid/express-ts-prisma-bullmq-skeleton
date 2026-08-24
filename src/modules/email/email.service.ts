@@ -14,6 +14,7 @@ export const getEmailProvider = (): IEmailProvider => {
   return activeProvider;
 };
 
+/** Actually delivers mail (called by the email worker). */
 export const sendEmail = async (to: string | string[], subject: string, html: string, text?: string): Promise<void> => {
   const options: SendEmailOptions = {
     to,
@@ -24,16 +25,18 @@ export const sendEmail = async (to: string | string[], subject: string, html: st
   await activeProvider.sendEmail(options);
 };
 
-export const sendResetPasswordEmail = async (to: string, resetToken: string): Promise<void> => {
-  const resetPasswordUrl = URL.FE.RESET_PASSWORD(resetToken);
-  const subject = 'Reset Password';
-  const html = authTemplates.resetPasswordTemplate({ resetPasswordUrl });
-  await sendEmail(to, subject, html);
+export const buildVerificationEmail = (verifyToken: string): Pick<SendEmailOptions, 'subject' | 'html'> => {
+  const verifyEmailUrl = URL.BE.VERIFY_EMAIL(verifyToken);
+  return {
+    subject: 'Verify Email',
+    html: authTemplates.verifyEmailTemplate({ verifyEmailUrl }),
+  };
 };
 
-export const sendVerificationEmail = async (to: string, verifyToken: string): Promise<void> => {
-  const verifyEmailUrl = URL.BE.VERIFY_EMAIL(verifyToken);
-  const subject = 'Verify Email';
-  const html = authTemplates.verifyEmailTemplate({ verifyEmailUrl });
-  await sendEmail(to, subject, html);
+export const buildResetPasswordEmail = (resetToken: string): Pick<SendEmailOptions, 'subject' | 'html'> => {
+  const resetPasswordUrl = URL.FE.RESET_PASSWORD(resetToken);
+  return {
+    subject: 'Reset Password',
+    html: authTemplates.resetPasswordTemplate({ resetPasswordUrl }),
+  };
 };

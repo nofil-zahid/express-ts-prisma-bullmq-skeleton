@@ -1,6 +1,7 @@
 import bcrypt from 'bcryptjs';
 import httpStatus from 'http-status';
 import { TokenType } from '../../database/generated/prisma/enums.ts';
+import { addEmailJob } from '../../jobs/queues/email.queue.ts';
 import { ApiError } from '../../utils/api-error.ts';
 import * as emailService from '../email/email.service.ts';
 import * as tokenService from '../token/token.service.ts';
@@ -30,7 +31,17 @@ export const signUp = async (data: SignUpType) => {
   });
 
   const { token: verifyEmailToken } = await tokenService.generateVerifyEmailToken(user);
-  await emailService.sendVerificationEmail(user.email, verifyEmailToken);
+
+  // Queue the email — the API returns immediately; `npm run dev:worker` sends it.
+  await addEmailJob(
+    {
+      to: user.email,
+      ...emailService.buildVerificationEmail(verifyEmailToken),
+    },
+    {
+      jobId: `verify-email:${user.id}`,
+    },
+  );
 
   return user;
 };
@@ -61,7 +72,11 @@ export const forgotPassword = async (data: ForgotPasswordType) => {
   }
 
   const { token } = await tokenService.generateResetPasswordToken(user);
-  await emailService.sendResetPasswordEmail(user.email, token);
+
+  await addEmailJob({
+    to: user.email,
+    ...emailService.buildResetPasswordEmail(token),
+  });
 };
 
 export const verifyEmail = async (token: string) => {
