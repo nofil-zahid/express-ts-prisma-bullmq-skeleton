@@ -1,30 +1,18 @@
 import { Worker } from 'bullmq';
-import type { SendEmailOptions } from '../../modules/email/email.type.ts';
-import { processSendEmail } from '../processors/email.processor.ts';
-import { redis } from '../redis.ts';
+import { envVars } from '../../config/env.ts';
+import { processEmailJob } from '../processors/email.processor.ts';
+import type { EmailJobData } from '../queues/email.queue.ts';
+import { QueueNames } from '../queues/name.ts';
+import { queueConnection } from '../queues/options.ts';
+import { bindWorkerEvents } from './events.ts';
 
-export const emailWorker = new Worker<SendEmailOptions>(
-  'email',
-  async (job) => {
-    switch (job.name) {
-      case 'send-email':
-        await processSendEmail(job.data);
-        break;
-
-      default:
-        throw new Error(`Unknown email job: ${job.name}`);
-    }
+export const emailWorker = new Worker<EmailJobData>(QueueNames.EMAIL, processEmailJob, {
+  ...queueConnection,
+  concurrency: envVars.JOB_CONCURRENCY,
+  limiter: {
+    max: 100,
+    duration: 60_000,
   },
-  {
-    connection: redis,
-    concurrency: 5,
-  },
-);
-
-emailWorker.on('completed', (job) => {
-  console.info(`[Worker]: Email job completed - ${job.id}`);
 });
 
-emailWorker.on('failed', (job, error) => {
-  console.error(`[Worker]: Email job failed - ${job?.id}`, error);
-});
+bindWorkerEvents(emailWorker, 'Email');
