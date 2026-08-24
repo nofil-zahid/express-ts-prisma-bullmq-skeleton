@@ -22,6 +22,9 @@ const envSchema = z.object({
   SMTP_USERNAME: z.string(),
   SMTP_PASSWORD: z.string(),
   EMAIL_FROM: z.string().optional(),
+
+  // REDIS
+  REDIS_URL: z.url(),
 });
 
 export const result = envSchema.safeParse(process.env);
