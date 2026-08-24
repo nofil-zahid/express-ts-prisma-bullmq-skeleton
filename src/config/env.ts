@@ -24,7 +24,13 @@ const envSchema = z.object({
   EMAIL_FROM: z.string().optional(),
 
   // REDIS
-  REDIS_URL: z.url(),
+  REDIS_HOST: z.string().default('localhost'),
+  REDIS_PORT: z.coerce.number().default(6379),
+  REDIS_PASSWORD: z.string().optional(),
+
+  // BullMQ
+  BULL_PREFIX: z.string().default('bull'),
+  JOB_CONCURRENCY: z.coerce.number().default(5),
 });
 
 export const result = envSchema.safeParse(process.env);
