@@ -91,13 +91,29 @@ src
 ├── constants
 │   ├── permission.ts
 │   ├── role.ts
-│   └── status.ts
+│   ├── status.ts
+│   ├── token.ts
+│   └── url.ts
+├── database
+│   ├── prisma-soft-deletion.ts
+│   └── prisma.ts
 ├── helpers
+│   ├── controller.ts
+│   ├── disposable-email.ts
 │   └── route.ts
 ├── index.ts
+├── jobs
+│   ├── index.ts
+│   ├── processors
+│   ├── queues
+│   └── workers
 ├── middleware
+│   ├── authenticate.ts
+│   ├── authorize.ts
+│   ├── cors.ts
 │   ├── error.ts
 │   ├── logger.ts
+│   ├── rate-limit.ts
 │   └── validate.ts
 ├── modules
 │   ├── auth
@@ -105,18 +121,36 @@ src
 │   │   ├── auth.repository.ts
 │   │   ├── auth.routes.ts
 │   │   ├── auth.service.ts
+│   │   ├── auth.type.ts
 │   │   └── auth.validator.ts
+│   ├── email
+│   │   ├── email.service.ts
+│   │   ├── email.type.ts
+│   │   └── providers
+│   │       ├── brevo.provider.ts
+│   │       ├── index.ts
+│   │       └── smtp.provider.ts
 │   ├── index.ts
+│   ├── token
+│   │   ├── token.repository.ts
+│   │   ├── token.service.ts
+│   │   └── token.type.ts
 │   └── user
+│       ├── user.controller.ts
+│       ├── user.repository.ts
 │       ├── user.routes.ts
+│       ├── user.service.ts
+│       ├── user.type.ts
 │       └── user.validator.ts
 ├── scripts
 ├── types
+│   ├── express.d.ts
 │   └── httpstatus.ts
 └── utils
     ├── api-error.ts
     ├── date.ts
     ├── index.ts
+    ├── object.ts
     ├── string.ts
     └── url.ts
 ```
