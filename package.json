@@ -3,10 +3,10 @@
   "version": "1.0.0",
   "description": "",
   "type": "module",
-  "main": "src/server.ts",
+  "main": "dist/server.js",
   "scripts": {
-    "dev": "tsx watch src/server.ts",
-    "start": "node dist/server.js",
+    "dev": "node --env-file=.env --watch --experimental-strip-types src/server.ts",
+    "start": "node --env-file=.env dist/server.js",
     "build": "rm -rf dist && tsc",
     "biome:lint": "biome lint ./src",
     "biome:format": "biome format --write ./src",
@@ -17,13 +17,13 @@
   "license": "ISC",
   "dependencies": {
     "express": "^5.2.1",
-    "http-status": "^2.1.0"
+    "http-status": "^2.1.0",
+    "zod": "^4.4.3"
   },
   "devDependencies": {
     "@biomejs/biome": "2.5.8",
     "@types/express": "^5.0.6",
     "@types/node": "^26.2.0",
-    "tsx": "^4.23.12",
     "typescript": "^7.0.2"
   }
 }
