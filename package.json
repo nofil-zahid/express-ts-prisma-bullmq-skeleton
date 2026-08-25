@@ -10,6 +10,7 @@
     "build": "tsc",
     "dev:worker": "node --env-file=.env --watch src/worker.ts",
     "start:worker": "node dist/worker.js",
+    "test": "node --experimental-vm-modules ./node_modules/jest/bin/jest.js",
     "lint": "biome lint ./src",
     "biome:lint": "biome lint ./src",
     "biome:format": "biome format --write ./src",
@@ -54,6 +55,8 @@
   },
   "devDependencies": {
     "@biomejs/biome": "2.5.8",
+    "@swc/core": "^1.16.1",
+    "@swc/jest": "^0.2.39",
     "@types/cors": "^2.8.19",
     "@types/express": "^5.0.6",
     "@types/jsonwebtoken": "^9.0.10",
@@ -61,7 +64,9 @@
     "@types/nodemailer": "^8.0.1",
     "@types/pg": "^8.23.1",
     "husky": "^9.1.7",
+    "jest": "^30.4.2",
     "lint-staged": "^17.3.0",
+    "supertest": "^7.2.2",
     "typescript": "^7.0.2"
   }
 }
