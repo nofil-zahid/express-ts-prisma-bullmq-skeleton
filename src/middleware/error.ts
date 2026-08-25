@@ -3,7 +3,6 @@ import httpStatus from "http-status";
 import { ApiError } from "../utils/api-error";
 
 export const errorConverter = (
-	// biome-ignore lint/suspicious/noExplicitAny: <any error is acceptable>
 	err: any,
 	_req: Request,
 	_res: Response,
@@ -13,11 +12,7 @@ export const errorConverter = (
 
 	if (!(error instanceof ApiError)) {
 		const statusCode = error.statusCode || httpStatus.INTERNAL_SERVER_ERROR;
-		const message =
-			error.message ||
-			// biome-ignore lint/suspicious/noExplicitAny: <>
-			(httpStatus as any)[statusCode] ||
-			"Internal Server Error";
+		const message = error.message || (httpStatus as any)[statusCode] || "Internal Server Error";
 		error = new ApiError(message, statusCode, false, err.stack);
 	}
 
@@ -37,9 +32,7 @@ export const errorHandler = (
 	if (env === "production" && !err.isOperational) {
 		statusCode = httpStatus.INTERNAL_SERVER_ERROR;
 		message =
-			// biome-ignore lint/suspicious/noExplicitAny: <>
-			(httpStatus as any)[httpStatus.INTERNAL_SERVER_ERROR] ||
-			"Internal Server Error";
+			(httpStatus as any)[httpStatus.INTERNAL_SERVER_ERROR] || "Internal Server Error";
 	}
 
 	res.locals.errorMessage = err.message;

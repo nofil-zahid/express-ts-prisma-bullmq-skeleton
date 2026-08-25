@@ -1,6 +1,6 @@
 import app from "./app";
 
-const PORT = process.env.PORT || 3000;
+const PORT = process.env.PORT || 8080;
 const env = process.env.NODE_ENV || "development";
 
 const server = app.listen(PORT, () => {
