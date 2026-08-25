@@ -2,7 +2,7 @@ import { createExpressRouter } from '../../helpers/route.ts';
 
 const router = createExpressRouter();
 
-router.get('/register', (req, res) => {
+router.get('/register', (_req, res) => {
   res.send('yes');
 });
 
