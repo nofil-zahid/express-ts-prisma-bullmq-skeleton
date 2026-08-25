@@ -1,7 +1,7 @@
-import { createExpressRouter } from "../../helpers/route";
+import { createExpressRouter } from '../../helpers/route';
 
 const router = createExpressRouter();
 
-router.get("/", (req, res) => {});
+router.get('/', (req, res) => {});
 
 export default router;
