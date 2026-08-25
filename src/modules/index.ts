@@ -7,9 +7,7 @@ const router = Router();
 
 const currentDirectory = path.dirname(fileURLToPath(import.meta.url));
 
-const directories = fs
-  .readdirSync(currentDirectory, { withFileTypes: true })
-  .filter((entry) => entry.isDirectory());
+const directories = fs.readdirSync(currentDirectory, { withFileTypes: true }).filter((entry) => entry.isDirectory());
 
 for (const directory of directories) {
   const directoryPath = path.join(currentDirectory, directory.name);
