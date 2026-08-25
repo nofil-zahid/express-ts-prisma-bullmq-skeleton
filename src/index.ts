@@ -17,11 +17,6 @@ const startServer = async () => {
   });
 };
 
-startServer().catch((error: unknown) => {
-  console.error('[Server]: Failed to start:', error);
-  process.exit(1);
-});
-
 const shutdown = (signal: string, exitCode = 0) => {
   console.info(`[Server]: ${signal} received. Shutting down...`);
 
@@ -45,13 +40,21 @@ const unexpectedErrorHandler = (error: unknown) => {
   shutdown('Unexpected error', 1);
 };
 
-process.on('uncaughtException', unexpectedErrorHandler);
-process.on('unhandledRejection', unexpectedErrorHandler);
+// biome-ignore lint/suspicious/noExplicitAny: <>
+if ((import.meta as any).main) {
+  startServer().catch((error: unknown) => {
+    console.error('[Server]: Failed to start:', error);
+    process.exit(1);
+  });
 
-process.on('SIGTERM', () => {
-  shutdown('SIGTERM');
-});
+  process.on('uncaughtException', unexpectedErrorHandler);
+  process.on('unhandledRejection', unexpectedErrorHandler);
 
-process.on('SIGINT', () => {
-  shutdown('SIGINT');
-});
+  process.once('SIGTERM', () => {
+    shutdown('SIGTERM');
+  });
+
+  process.once('SIGINT', () => {
+    shutdown('SIGINT');
+  });
+}

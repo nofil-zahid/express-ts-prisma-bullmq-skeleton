@@ -3,18 +3,30 @@ import { closeWorkers } from './jobs/workers/index.ts';
 
 console.info('[Worker]: Started');
 
+let isShuttingDown = false;
 const shutdown = async (signal: string) => {
+  if (isShuttingDown) {
+    console.info('[Worker]: Shutdown already in progress');
+    return;
+  }
+  isShuttingDown = true;
+
   console.info(`[Worker]: ${signal} received, closing workers...`);
-  await closeWorkers();
-  await redisClient.quit();
-  console.info('[Worker]: Closed');
-  process.exit(0);
+  try {
+    await closeWorkers();
+    await redisClient.quit();
+    console.info('[Worker]: Closed');
+    process.exitCode = 0;
+  } catch (error) {
+    console.error('[Worker]: Error during shutdown', error);
+    process.exitCode = 1;
+  }
 };
 
-process.on('SIGTERM', () => {
+process.once('SIGTERM', () => {
   void shutdown('SIGTERM');
 });
 
-process.on('SIGINT', () => {
+process.once('SIGINT', () => {
   void shutdown('SIGINT');
 });

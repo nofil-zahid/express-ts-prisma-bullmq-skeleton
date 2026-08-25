@@ -31,7 +31,7 @@ const replaceExistingJob = async (jobId: string) => {
 };
 
 export const addVerificationEmailJob = async (to: string, token: string) => {
-  const jobId = `verify-email:${to}`;
+  const jobId = `verify-email-${to}`;
   await replaceExistingJob(jobId);
 
   return addEmailJob(
@@ -45,7 +45,7 @@ export const addVerificationEmailJob = async (to: string, token: string) => {
 };
 
 export const addResetPasswordEmailJob = async (to: string, token: string) => {
-  const jobId = `reset-password:${to}`;
+  const jobId = `reset-password-${to}`;
   await replaceExistingJob(jobId);
 
   return addEmailJob(
