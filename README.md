@@ -1,175 +1,169 @@
-# Express.js + TypeScript + Biome.js Boilerplate
+# 🚀 Express.js + TypeScript + Prisma + BullMQ Boilerplate
 
-## Project Setup
+A modern, production-ready, modular boilerplate for building robust and scalable REST APIs using Express.js, TypeScript, and Biome.js. Pre-configured with Prisma ORM, BullMQ background jobs, PostgreSQL, Redis, JWT authentication, role-based access control (RBAC), and full Docker containerization.
 
-1. **Clone or download the repository.**
+---
 
-2. **Install dependencies.**
-   Run the following command to install the required packages:
+## 🛠️ Tech Stack & Highlights
 
-   ```bash
-   npm install
-   ```
+*   **Runtime:** Node.js (with native `--env-file` support)
+*   **Language:** TypeScript (Type-safe routing, controllers, and services)
+*   **Framework:** Express.js (v5)
+*   **Database ORM:** Prisma ORM v7 (PostgreSQL with soft-deletes via Prisma extensions)
+*   **Job Queue:** BullMQ & Redis (Reliable background task processing)
+*   **Security:** Helmet, CORS, and Express-Rate-Limit
+*   **Validation:** Zod schemas for request payload validation
+*   **Code Quality:** Biome.js (extremely fast linting, formatting, and analysis)
+*   **Testing:** Jest & Supertest
+*   **Containerization:** Docker & Docker Compose (ready for Dev and Prod environments)
 
-## Usage
+---
 
-- **Start development server:**
+## 📂 Project Architecture & Folder Structure
 
-  ```bash
-  npm run dev
-  ```
-
-- **Start production server:**
-
-  ```bash
-  npm run start
-  ```
-
-- **Build the project:**
-
-  ```bash
-  npm run build
-  ```
-
-## Docker Commands
-
-This project includes Docker and Docker Compose for containerized development and production.
-
-- **Start development environment:**
-  This command builds and starts the development containers (API and database).
-
-  ```bash
-  npm run dockercompose:dev
-  ```
-
-- **Stop development environment:**
-
-  ```bash
-  npm run dockercompose:dev:down
-  ```
-
-- **Start production environment:**
-  This command builds and starts the production containers in detached mode.
-
-  ```bash
-  npm run dockercompose:prod
-  ```
-
-- **Stop production environment:**
-
-  ```bash
-  npm run dockercompose:prod:down
-  ```
-
-## Biome Commands
-
-Biome is used for linting and code formatting.
-
-- **Check code quality (lint & format):**
-  Runs Biome in check mode (doesn't fix issues, just reports them).
-
-  ```bash
-  npm run biome:check
-  ```
-
-- **Fix code formatting:**
-  Automatically fixes linting and formatting issues.
-
-  ```bash
-  npm run biome:format
-  ```
-
-## Development
-
-### Folder Structure
+The project follows a **modular architecture**, keeping related controllers, services, repositories, routes, and validation schemas grouped together.
 
 ```bash
 src
-├── app.ts
-├── config
-│   └── env.ts
-├── constants
-│   ├── permission.ts
-│   ├── role.ts
-│   ├── status.ts
-│   ├── token.ts
-│   └── url.ts
-├── database
-│   ├── prisma-soft-deletion.ts
-│   └── prisma.ts
-├── helpers
-│   ├── controller.ts
-│   ├── disposable-email.ts
-│   └── route.ts
-├── index.ts
-├── jobs
-│   ├── index.ts
-│   ├── processors
-│   ├── queues
-│   └── workers
-├── middleware
-│   ├── authenticate.ts
-│   ├── authorize.ts
-│   ├── cors.ts
-│   ├── error.ts
-│   ├── logger.ts
-│   ├── rate-limit.ts
-│   └── validate.ts
-├── modules
-│   ├── auth
-│   │   ├── auth.controller.ts
-│   │   ├── auth.repository.ts
-│   │   ├── auth.routes.ts
-│   │   ├── auth.service.ts
-│   │   ├── auth.type.ts
-│   │   └── auth.validator.ts
-│   ├── email
-│   │   ├── email.service.ts
-│   │   ├── email.type.ts
-│   │   └── providers
-│   │       ├── brevo.provider.ts
-│   │       ├── index.ts
-│   │       └── smtp.provider.ts
-│   ├── index.ts
-│   ├── token
-│   │   ├── token.repository.ts
-│   │   ├── token.service.ts
-│   │   └── token.type.ts
-│   └── user
-│       ├── user.controller.ts
-│       ├── user.repository.ts
-│       ├── user.routes.ts
-│       ├── user.service.ts
-│       ├── user.type.ts
-│       └── user.validator.ts
-├── scripts
-├── types
-│   ├── express.d.ts
-│   └── httpstatus.ts
-└── utils
-    ├── api-error.ts
-    ├── date.ts
-    ├── index.ts
-    ├── object.ts
-    ├── string.ts
-    └── url.ts
+├── app.ts                  # Express application setup (middleware registration)
+├── index.ts                # Server entrypoint (startup, database connection, graceful shutdown)
+├── worker.ts               # Background job worker processor
+├── config/                 # Configuration files (environment variables, Redis connection)
+│   ├── env.ts              # Zod environment variable validator & exporter
+│   └── redis.ts            # Redis client configuration
+├── constants/              # Global constants (roles, token types, permissions, URLs)
+├── database/               # Database files & configurations
+│   ├── generated/          # Auto-generated Prisma client
+│   ├── prisma.ts           # Prisma client instantiation with driver adapter
+│   └── prisma-soft-deletion.ts # Soft-delete extension hook for database queries
+├── helpers/                # Framework and routing helpers
+├── jobs/                   # BullMQ job queues, workers, and processors
+│   ├── index.ts            # Queue manager (queue definition & cleanup)
+│   ├── processors/         # Background job logic/runners
+│   ├── queues/             # Job creators & dispatchers
+│   └── workers/            # BullMQ worker handlers
+├── middleware/             # Express middlewares
+│   ├── authenticate.ts     # JWT session authenticator
+│   ├── authorize.ts        # RBAC role authorizer
+│   ├── cors.ts             # CORS options configuration
+│   ├── error.ts            # Standardized API error converter and handler
+│   ├── logger.ts           # Request logging middleware
+│   ├── rate-limit.ts       # Rate-limiting per IP
+│   └── validate.ts         # Zod validator middleware
+├── modules/                # Domain-specific modular business logic
+│   ├── auth/               # User authentication module
+│   ├── email/              # Email processing & providers (SMTP / Brevo)
+│   ├── token/              # Token management (Refresh/Access) repository & service
+│   └── user/               # User profile & registration module
+├── types/                  # Global TypeScript declaration files
+└── utils/                  # Miscellaneous utility functions (errors, string helpers, date, etc.)
 ```
 
-### Key Features
+---
 
-- **Type-Safe Routing**: Uses TypeScript for compile-time route validation
-- **Standardized Error Handling**: Global error handling middleware
-- **Validation Middleware**: Built-in validation using Zod schemas
-- **Environment Configuration**: Clean separation of environment variables
-- **Docker Support**: Pre-configured Docker and Docker Compose files
-- **Code Quality**: Biome for linting and formatting
+## ⚙️ Environment Variables
 
-## Environment Variables
-
-The application uses the following environment variables (defined in `.env` files):
+The application uses standard `.env` configuration files. Below are the supported environment variables:
 
 | Variable | Description | Default |
-|----------|-------------|---------|
-| `NODE_ENV` | Application environment | `development` |
-| `PORT` | Server port | `3000` |
-| `DATABASE_URL` | Database connection string | `postgres://postgres:secret@db:5432/mydb` |
+| :--- | :--- | :--- |
+| `NODE_ENV` | Running environment (`development` \| `production` \| `test`) | `development` |
+| `PORT` | Local port the HTTP server listens on | `5000` |
+| `DATABASE_URL` | PostgreSQL connection string | `postgres://postgres:secret@db:5432/mydb` |
+| `REDIS_HOST` | Hostname of the Redis database for background jobs | `localhost` |
+| `REDIS_PORT` | Port of the Redis database | `6379` |
+| `BULL_PREFIX` | Prefix identifier for BullMQ keys in Redis | `bull` |
+| `JOB_CONCURRENCY`| Maximum number of concurrent jobs processed by the worker | `5` |
+
+---
+
+## 🚀 Getting Started
+
+### Prerequisites
+
+*   Node.js (v20+ recommended)
+*   Docker & Docker Compose (optional, for containerized running)
+*   PostgreSQL & Redis (if running locally without Docker)
+
+### Installation
+
+1. Clone or download the repository.
+2. Install dependencies:
+   ```bash
+   npm install
+   ```
+3. Copy the environment template and customize your settings:
+   ```bash
+   cp .env.example .env
+   ```
+
+---
+
+## 🛠️ Available Scripts & Commands
+
+| Command | Action |
+| :--- | :--- |
+| `npm run dev` | Starts the Express server locally in development mode (with `--watch`) |
+| `npm run start` | Starts the built production Express server (`dist/index.js`) |
+| `npm run build` | Compiles TypeScript code into the output directory (`dist`) |
+| `npm run dev:worker` | Starts the BullMQ worker locally in development mode (with `--watch`) |
+| `npm run start:worker` | Starts the built production background job worker |
+| `npm run test` | Executes Jest test suites |
+| `npm run lint` | Lints code in `src` using Biome.js |
+| `npm run biome:check` | Analyzes code quality and formatting correctness |
+| `npm run biome:format` | Automatically formats codebase using Biome.js |
+
+### Database Commands (Prisma ORM)
+
+| Command | Action |
+| :--- | :--- |
+| `npm run db:generate` | Generates the type-safe Prisma client based on `schema.prisma` |
+| `npm run db:migrate` | Runs Prisma migrations in development mode |
+| `npm run db:deploy` | Applies pending database migrations in production |
+| `npm run db:push` | Directly synchronizes the Prisma schema with the database (no migration files) |
+| `npm run db:studio` | Opens an interactive database GUI in the browser |
+| `npm run db:reset` | Resets the database schema and wipes all data |
+
+---
+
+## 🐳 Docker Deployment
+
+The repository includes pre-configured Docker Compose setups for rapid development and staging/production deployments.
+
+### Development Environment
+Spins up PostgreSQL, Redis, the Express App, and the BullMQ worker container with hot-reloading:
+```bash
+# Start containers
+npm run dockercompose:dev
+
+# Stop and tear down containers
+npm run dockercompose:dev:down
+```
+
+### Production Environment
+Builds optimized production-grade images and runs them in detached (daemon) mode:
+```bash
+# Build and run production containers
+npm run dockercompose:prod
+
+# Stop production containers
+npm run dockercompose:prod:down
+```
+
+---
+
+## 🧪 Testing
+
+Jest and Supertest are fully configured for unit and integration testing.
+
+```bash
+# Run tests
+npm run test
+```
+
+---
+
+## 📄 License
+
+This boilerplate is open-source and licensed under the [ISC License](LICENSE).
+
