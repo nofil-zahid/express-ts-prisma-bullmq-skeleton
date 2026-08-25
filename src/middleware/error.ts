@@ -1,13 +1,14 @@
 import type { NextFunction, Request, Response } from 'express';
 import httpStatus from 'http-status';
-import { ApiError } from '../utils/api-error';
+import { env } from '../config/env.ts';
+import { ApiError } from '../utils/api-error.ts';
 
-export const errorConverter = (err: any, _req: Request, _res: Response, next: NextFunction) => {
+export const errorConverter = (err: ApiError, _req: Request, _res: Response, next: NextFunction) => {
   let error = err;
 
   if (!(error instanceof ApiError)) {
-    const statusCode = error.statusCode || httpStatus.INTERNAL_SERVER_ERROR;
-    const message = error.message || (httpStatus as any)[statusCode] || 'Internal Server Error';
+    const statusCode = (error as ApiError).statusCode || httpStatus.INTERNAL_SERVER_ERROR;
+    const message = (error as ApiError).message || (httpStatus as any)[statusCode] || 'Internal Server Error';
     error = new ApiError(message, statusCode, false, err.stack);
   }
 
@@ -17,9 +18,9 @@ export const errorConverter = (err: any, _req: Request, _res: Response, next: Ne
 export const errorHandler = (err: ApiError, _req: Request, res: Response, _next: NextFunction) => {
   let { statusCode, message } = err;
 
-  const env = process.env.NODE_ENV || 'development';
+  const envMode = env.NODE_ENV || 'development';
 
-  if (env === 'production' && !err.isOperational) {
+  if (envMode === 'production' && !err.isOperational) {
     statusCode = httpStatus.INTERNAL_SERVER_ERROR;
     message = (httpStatus as any)[httpStatus.INTERNAL_SERVER_ERROR] || 'Internal Server Error';
   }
@@ -33,16 +34,12 @@ export const errorHandler = (err: ApiError, _req: Request, res: Response, _next:
       message,
       code: statusCode,
     },
-    ...(env === 'development' && { stack: err.stack }),
+    ...(envMode === 'development' && { stack: err.stack }),
   };
 
   console.error('XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX');
   console.error('Error:', err.message);
   console.error('XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX');
-
-  if (env === 'development') {
-    console.error(err);
-  }
 
   return res.status(statusCode || 500).json(response);
 };

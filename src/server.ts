@@ -1,10 +1,11 @@
-import app from './app';
+import app from './app.ts';
+import { env } from './config/env.ts';
 
-const PORT = process.env.PORT || 8080;
-const env = process.env.NODE_ENV || 'development';
+const PORT = env.PORT;
+const envMode = env.NODE_ENV;
 
 const server = app.listen(PORT, () => {
-  console.log(`[Server]: Running on http://localhost:${PORT} [${env}]`);
+  console.log(`[Server]: Running on http://localhost:${PORT} [${envMode}]`);
 });
 
 const exitHandler = () => {

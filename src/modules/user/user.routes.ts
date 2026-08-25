@@ -1,4 +1,4 @@
-import { createExpressRouter } from '../../helpers/route';
+import { createExpressRouter } from '../../helpers/route.ts';
 
 const router = createExpressRouter();
 
