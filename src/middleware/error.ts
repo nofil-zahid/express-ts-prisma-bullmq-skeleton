@@ -3,6 +3,7 @@ import httpStatus from 'http-status';
 import { envVars } from '../config/env.ts';
 import type { TypeHttpStatus } from '../types/httpstatus.ts';
 import { ApiError } from '../utils/api-error.ts';
+import { capitalize } from '../utils/string.ts';
 
 export const errorConverter = (err: ApiError, _req: Request, _res: Response, next: NextFunction) => {
   let error = err;
@@ -21,7 +22,8 @@ export const errorHandler = (err: ApiError, _req: Request, res: Response, _next:
 
   if (envVars.NODE_ENV === 'production' && !err.isOperational) {
     statusCode = httpStatus.INTERNAL_SERVER_ERROR;
-    message = (httpStatus as TypeHttpStatus)[httpStatus.INTERNAL_SERVER_ERROR] || 'Internal Server Error';
+    message =
+      capitalize(err.message) || (httpStatus as TypeHttpStatus)[httpStatus.INTERNAL_SERVER_ERROR] || 'Internal Server Error';
   }
 
   res.locals.errorMessage = err.message;
