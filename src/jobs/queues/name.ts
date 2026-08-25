@@ -6,6 +6,11 @@ export const QueueNames = {
 } as const;
 
 export const EmailJobName = {
+  SEND_RESET_PASSWORD: 'send-reset-password',
+  SEND_VERIFICATION: 'send-verification',
+  SEND_WELCOME: 'send-welcome',
+  SEND_PASSWORD_CHANGED: 'send-password-changed',
+  SEND_INVITATION: 'send-invitation',
   SEND: 'send-email',
 } as const;
 

@@ -1,6 +1,8 @@
-import { type JobsOptions, Queue } from 'bullmq';
+import type { JobsOptions } from 'bullmq';
+import * as emailService from '../../modules/email/email.service.ts';
+import { createQueue } from './base.queue.ts';
 import { EmailJobName, QueueNames } from './name.ts';
-import { defaultJobOptions, queueConnection } from './options.ts';
+import { defaultJobOptions } from './options.ts';
 
 export interface EmailJobData {
   to: string | string[];
@@ -9,12 +11,49 @@ export interface EmailJobData {
   text?: string;
 }
 
-export const emailQueue = new Queue<EmailJobData>(QueueNames.EMAIL, {
-  ...queueConnection,
+export const emailQueue = createQueue<EmailJobData>(QueueNames.EMAIL, {
   defaultJobOptions,
 });
 
-/** Enqueue an email to be sent by the worker process (`npm run dev:worker`). */
-export const addEmailJob = (data: EmailJobData, options?: JobsOptions) => {
-  return emailQueue.add(EmailJobName.SEND, data, options);
+export const addEmailJob = (
+  data: EmailJobData,
+  options?: JobsOptions,
+  name: (typeof EmailJobName)[keyof typeof EmailJobName] = EmailJobName.SEND,
+) => {
+  return emailQueue.add(name, data, options);
+};
+
+const replaceExistingJob = async (jobId: string) => {
+  const existing = await emailQueue.getJob(jobId);
+  if (existing) {
+    await existing.remove().catch(() => undefined);
+  }
+};
+
+export const addVerificationEmailJob = async (to: string, token: string) => {
+  const jobId = `verify-email:${to}`;
+  await replaceExistingJob(jobId);
+
+  return addEmailJob(
+    {
+      to,
+      ...emailService.buildVerificationEmail(token),
+    },
+    { jobId },
+    EmailJobName.SEND_VERIFICATION,
+  );
+};
+
+export const addResetPasswordEmailJob = async (to: string, token: string) => {
+  const jobId = `reset-password:${to}`;
+  await replaceExistingJob(jobId);
+
+  return addEmailJob(
+    {
+      to,
+      ...emailService.buildResetPasswordEmail(token),
+    },
+    { jobId },
+    EmailJobName.SEND_RESET_PASSWORD,
+  );
 };

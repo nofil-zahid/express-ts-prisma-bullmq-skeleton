@@ -1,9 +1,8 @@
 import bcrypt from 'bcryptjs';
 import httpStatus from 'http-status';
 import { TokenType } from '../../database/generated/prisma/enums.ts';
-import { addEmailJob } from '../../jobs/queues/email.queue.ts';
+import * as emailJobQueue from '../../jobs/queues/email.queue.ts';
 import { ApiError } from '../../utils/api-error.ts';
-import * as emailService from '../email/email.service.ts';
 import * as tokenService from '../token/token.service.ts';
 import * as authRepository from './auth.repository.ts';
 import type { ForgotPasswordType, ResetPasswordType, SignInType, SignUpType } from './auth.type.ts';
@@ -32,16 +31,7 @@ export const signUp = async (data: SignUpType) => {
 
   const { token: verifyEmailToken } = await tokenService.generateVerifyEmailToken(user);
 
-  // Queue the email — the API returns immediately; `npm run dev:worker` sends it.
-  await addEmailJob(
-    {
-      to: user.email,
-      ...emailService.buildVerificationEmail(verifyEmailToken),
-    },
-    {
-      jobId: `verify-email:${user.id}`,
-    },
-  );
+  await emailJobQueue.addVerificationEmailJob(user.email, verifyEmailToken);
 
   return user;
 };
@@ -75,12 +65,10 @@ export const forgotPassword = async (data: ForgotPasswordType) => {
     throw new ApiError('User not found with this email', httpStatus.NOT_FOUND);
   }
 
+  await tokenService.deleteTokensByUserId(user.id, TokenType.RESET_PASSWORD);
   const { token } = await tokenService.generateResetPasswordToken(user);
 
-  await addEmailJob({
-    to: user.email,
-    ...emailService.buildResetPasswordEmail(token),
-  });
+  await emailJobQueue.addResetPasswordEmailJob(user.email, token);
 };
 
 export const verifyEmail = async (token: string) => {
