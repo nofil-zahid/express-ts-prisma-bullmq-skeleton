@@ -59,8 +59,7 @@ const unexpectedErrorHandler = (error: unknown) => {
   void shutdown('Unexpected error', 1);
 };
 
-// biome-ignore lint/suspicious/noExplicitAny: <>
-if ((import.meta as any).main) {
+if (import.meta.main) {
   startServer().catch((error: unknown) => {
     console.error('[Server]: Failed to start:', error);
     process.exitCode = 1;
