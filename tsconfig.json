@@ -11,6 +11,9 @@
     "module": "nodenext",
     "moduleResolution": "nodenext",
     "target": "ESNext",
+
+    "types": ["node"],
+
     "esModuleInterop": true,
     "allowSyntheticDefaultImports": true,
     "allowImportingTsExtensions": true,
