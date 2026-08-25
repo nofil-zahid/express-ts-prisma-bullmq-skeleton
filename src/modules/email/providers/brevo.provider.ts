@@ -1,4 +1,4 @@
-import { envVars } from '../../../config/env.ts';
+// import { envVars } from '../../../config/env.ts';
 import type { IEmailProvider, SendEmailOptions } from '../email.type.ts';
 
 /**
