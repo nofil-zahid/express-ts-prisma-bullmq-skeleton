@@ -8,7 +8,7 @@ export const errorConverter = (err: ApiError, _req: Request, _res: Response, nex
 
   if (!(error instanceof ApiError)) {
     const statusCode = (error as ApiError).statusCode || httpStatus.INTERNAL_SERVER_ERROR;
-    const message = (error as ApiError).message || (httpStatus as any)[statusCode] || 'Internal Server Error';
+    const message = (error as ApiError).message || (httpStatus as Record<number, string>)[statusCode] || 'Internal Server Error';
     error = new ApiError(message, statusCode, false, err.stack);
   }
 
@@ -22,7 +22,7 @@ export const errorHandler = (err: ApiError, _req: Request, res: Response, _next:
 
   if (envMode === 'production' && !err.isOperational) {
     statusCode = httpStatus.INTERNAL_SERVER_ERROR;
-    message = (httpStatus as any)[httpStatus.INTERNAL_SERVER_ERROR] || 'Internal Server Error';
+    message = (httpStatus as Record<number, string>)[httpStatus.INTERNAL_SERVER_ERROR] || 'Internal Server Error';
   }
 
   res.locals.errorMessage = err.message;
