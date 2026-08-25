@@ -1,6 +1,7 @@
 import type { NextFunction, Request, Response } from 'express';
 import httpStatus from 'http-status';
 import { env } from '../config/env.ts';
+import type { TypeHttpStatus } from '../types/httpstatus.ts';
 import { ApiError } from '../utils/api-error.ts';
 
 export const errorConverter = (err: ApiError, _req: Request, _res: Response, next: NextFunction) => {
@@ -8,7 +9,7 @@ export const errorConverter = (err: ApiError, _req: Request, _res: Response, nex
 
   if (!(error instanceof ApiError)) {
     const statusCode = (error as ApiError).statusCode || httpStatus.INTERNAL_SERVER_ERROR;
-    const message = (error as ApiError).message || (httpStatus as Record<number, string>)[statusCode] || 'Internal Server Error';
+    const message = (error as ApiError).message || (httpStatus as TypeHttpStatus)[statusCode] || 'Internal Server Error';
     error = new ApiError(message, statusCode, false, err.stack);
   }
 
@@ -22,14 +23,13 @@ export const errorHandler = (err: ApiError, _req: Request, res: Response, _next:
 
   if (envMode === 'production' && !err.isOperational) {
     statusCode = httpStatus.INTERNAL_SERVER_ERROR;
-    message = (httpStatus as Record<number, string>)[httpStatus.INTERNAL_SERVER_ERROR] || 'Internal Server Error';
+    message = (httpStatus as TypeHttpStatus)[httpStatus.INTERNAL_SERVER_ERROR] || 'Internal Server Error';
   }
 
   res.locals.errorMessage = err.message;
 
   const response = {
     success: false,
-    isError: true,
     error: {
       message,
       code: statusCode,
