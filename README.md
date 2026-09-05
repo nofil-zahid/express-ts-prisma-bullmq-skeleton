@@ -161,9 +161,4 @@ Jest and Supertest are fully configured for unit and integration testing.
 npm run test
 ```
 
----
-
-## 📄 License
-
-This boilerplate is open-source and licensed under the [ISC License](LICENSE).
 
