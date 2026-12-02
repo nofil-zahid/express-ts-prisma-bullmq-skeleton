@@ -81,8 +81,9 @@ The application uses standard `.env` configuration files. Below are the supporte
 
 ### Prerequisites
 
-*   Node.js (v20+ recommended)
-*   Docker & Docker Compose (optional, for containerized running)
+*   Node.js (v22+ for local development)
+*   Docker & Docker Compose
+*   GNU Make (for the Makefile commands)
 *   PostgreSQL & Redis (if running locally without Docker)
 
 ### Installation
@@ -124,6 +125,16 @@ The application uses standard `.env` configuration files. Below are the supporte
 | `npm run db:studio` | Opens an interactive database GUI in the browser |
 | `npm run db:reset` | Resets the database schema and wipes all data |
 
+### Makefile Shortcuts
+
+| Command | Action |
+| :--- | :--- |
+| `make dev` | Starts both the local Express server and BullMQ worker in development mode |
+| `make dev-stop` | Stops local development `node` processes (`src/index.ts` and `src/worker.ts`) |
+| `make build` | Compiles TypeScript code into `dist` |
+| `make start` | Starts both the built production Express server and BullMQ worker locally |
+| `make stop` | Stops local production `node` processes (`dist/index.js` and `dist/worker.js`) |
+
 ---
 
 ## 🐳 Docker Deployment
@@ -133,21 +144,27 @@ The repository includes pre-configured Docker Compose setups for rapid developme
 ### Development Environment
 Spins up PostgreSQL, Redis, the Express App, and the BullMQ worker container with hot-reloading:
 ```bash
-# Start containers
-npm run dockercompose:dev
+# Build and start containers
+make up
+
+# Follow container logs
+make logs
 
 # Stop and tear down containers
-npm run dockercompose:dev:down
+make down
 ```
 
 ### Production Environment
 Builds optimized production-grade images and runs them in detached (daemon) mode:
 ```bash
 # Build and run production containers
-npm run dockercompose:prod
+make up-prod
 
-# Stop production containers
-npm run dockercompose:prod:down
+# Follow production container logs
+make logs-prod
+
+# Stop and tear down production containers
+make down-prod
 ```
 
 ---
