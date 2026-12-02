@@ -1,5 +1,5 @@
 # --- STAGE 1: Build Stage ---
-FROM node:20-alpine AS builder
+FROM node:22-alpine AS builder
 
 WORKDIR /app
 
@@ -12,7 +12,7 @@ RUN npm ci
 COPY . .
 
 # prisma generate reads prisma.config.ts; it does not connect to the database
-ENV DATABASE_URL="postgresql://postgres:postgres@127.0.0.1:5432/postgres"
+ENV DATABASE_URL="postgresql://postgres:postgres@127.0.0.1:5432/express_db"
 
 RUN npx prisma generate
 
@@ -22,7 +22,7 @@ RUN npm prune --production
 
 
 # --- STAGE 2: Production Stage ---
-FROM node:20-alpine AS production
+FROM node:22-alpine AS production
 
 ENV NODE_ENV=production
 
@@ -36,7 +36,9 @@ COPY --from=builder /app/node_modules ./node_modules
 COPY --from=builder /app/dist ./dist
 COPY --from=builder /app/prisma ./prisma
 
-RUN chmod +x docker-entrypoint.sh
+RUN chmod +x docker-entrypoint.sh && chown -R node:node /app
+
+USER node
 
 EXPOSE 5000
 
