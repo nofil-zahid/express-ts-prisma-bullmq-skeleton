@@ -33,7 +33,27 @@
       "biome check --write"
     ]
   },
-  "keywords": [],
+  "keywords": [
+    "express",
+    "expressjs",
+    "express-boilerplate",
+    "express-starter",
+    "express-skeleton",
+    "typescript",
+    "nodejs",
+    "rest-api",
+    "api-boilerplate",
+    "prisma",
+    "postgresql",
+    "redis",
+    "bullmq",
+    "background-jobs",
+    "jwt-authentication",
+    "rbac",
+    "zod",
+    "docker",
+    "docker-compose"
+  ],
   "author": "",
   "license": "ISC",
   "dependencies": {
