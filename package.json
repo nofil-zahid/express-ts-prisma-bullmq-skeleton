@@ -14,7 +14,7 @@
     "lint": "biome lint ./src",
     "biome:lint": "biome lint ./src",
     "biome:format": "biome format --write ./src",
-    "biome:check": "biome check --write ./src",
+    "biome:check": "biome check ./src",
     "db:migrate": "prisma migrate dev",
     "db:format": "prisma format",
     "db:deploy": "prisma migrate deploy",
