@@ -139,7 +139,7 @@ The application uses standard `.env` configuration files. Below are the supporte
 
 ## 🐳 Docker Deployment
 
-The repository includes pre-configured Docker Compose setups for rapid development and staging/production deployments.
+The repository includes pre-configured Docker Compose setups for rapid development and staging/production deployments. In development, Compose generates the Prisma client into the shared source mount before starting the API and worker.
 
 ### Development Environment
 Spins up PostgreSQL, Redis, the Express App, and the BullMQ worker container with hot-reloading:

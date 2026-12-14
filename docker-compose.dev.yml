@@ -1,11 +1,21 @@
 # version removed (compose v2 ignores version key)
 
 services:
+  prisma-generate:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    command: npx prisma generate
+    environment:
+      - DATABASE_URL=postgres://postgres:secret@db:5432/express_db
+    volumes:
+      - .:/app
+      - /app/node_modules
+
   api:
     build:
       context: .
       dockerfile: Dockerfile.dev
-      target: builder
     command: npm run dev
     ports:
       - "5000:5000"
@@ -20,6 +30,8 @@ services:
       - .:/app
       - /app/node_modules
     depends_on:
+      prisma-generate:
+        condition: service_completed_successfully
       db:
         condition: service_healthy
       redis:
@@ -29,7 +41,6 @@ services:
     build:
       context: .
       dockerfile: Dockerfile.dev
-      target: builder
     command: npm run dev:worker
     env_file:
       - .env
@@ -42,6 +53,8 @@ services:
       - .:/app
       - /app/node_modules
     depends_on:
+      prisma-generate:
+        condition: service_completed_successfully
       db:
         condition: service_healthy
       redis:
