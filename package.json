@@ -14,7 +14,7 @@
     "lint": "biome lint ./src",
     "biome:lint": "biome lint ./src",
     "biome:format": "biome format --write ./src",
-    "biome:check": "biome check --write ./src",
+    "biome:check": "biome check ./src",
     "db:migrate": "prisma migrate dev",
     "db:format": "prisma format",
     "db:deploy": "prisma migrate deploy",
@@ -22,10 +22,6 @@
     "db:generate": "prisma generate",
     "db:studio": "prisma studio",
     "db:reset": "prisma migrate reset",
-    "dockercompose:dev": "docker compose -f docker-compose.dev.yml up --build",
-    "dockercompose:dev:down": "docker compose -f docker-compose.dev.yml down --remove-orphans",
-    "dockercompose:prod": "docker compose -f docker-compose.prod.yml up -d --build",
-    "dockercompose:prod:down": "docker compose -f docker-compose.prod.yml down --remove-orphans",
     "prepare": "husky"
   },
   "lint-staged": {
@@ -33,7 +29,27 @@
       "biome check --write"
     ]
   },
-  "keywords": [],
+  "keywords": [
+    "express",
+    "expressjs",
+    "express-boilerplate",
+    "express-starter",
+    "express-skeleton",
+    "typescript",
+    "nodejs",
+    "rest-api",
+    "api-boilerplate",
+    "prisma",
+    "postgresql",
+    "redis",
+    "bullmq",
+    "background-jobs",
+    "jwt-authentication",
+    "rbac",
+    "zod",
+    "docker",
+    "docker-compose"
+  ],
   "author": "",
   "license": "ISC",
   "dependencies": {

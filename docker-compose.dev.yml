@@ -1,23 +1,37 @@
 # version removed (compose v2 ignores version key)
 
 services:
+  prisma-generate:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    command: npx prisma generate
+    environment:
+      - DATABASE_URL=postgres://postgres:secret@db:5432/express_db
+    volumes:
+      - .:/app
+      - /app/node_modules
+
   api:
     build:
       context: .
-      dockerfile: Dockerfile
-      target: builder
+      dockerfile: Dockerfile.dev
     command: npm run dev
     ports:
-      - "3000:3000"
+      - "5000:5000"
+    env_file:
+      - .env
     environment:
       - NODE_ENV=development
-      - DATABASE_URL=postgres://postgres:secret@db:5432/mydb
+      - DATABASE_URL=postgres://postgres:secret@db:5432/express_db
       - REDIS_HOST=redis
       - REDIS_PORT=6379
     volumes:
       - .:/app
       - /app/node_modules
     depends_on:
+      prisma-generate:
+        condition: service_completed_successfully
       db:
         condition: service_healthy
       redis:
@@ -26,18 +40,21 @@ services:
   worker:
     build:
       context: .
-      dockerfile: Dockerfile
-      target: builder
+      dockerfile: Dockerfile.dev
     command: npm run dev:worker
+    env_file:
+      - .env
     environment:
       - NODE_ENV=development
-      - DATABASE_URL=postgres://postgres:secret@db:5432/mydb
+      - DATABASE_URL=postgres://postgres:secret@db:5432/express_db
       - REDIS_HOST=redis
       - REDIS_PORT=6379
     volumes:
       - .:/app
       - /app/node_modules
     depends_on:
+      prisma-generate:
+        condition: service_completed_successfully
       db:
         condition: service_healthy
       redis:
@@ -48,13 +65,13 @@ services:
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: secret
-      POSTGRES_DB: mydb
+      POSTGRES_DB: express_db
     ports:
       - "5433:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres -d mydb"]
+      test: ["CMD-SHELL", "pg_isready -U postgres -d express_db"]
       interval: 5s
       timeout: 5s
       retries: 5
